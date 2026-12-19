@@ -4,102 +4,77 @@ Agent-agnostic instructions for AI coding assistants working with this repositor
 
 ## Repository Overview
 
-Dotfiles repository managing macOS development environment configs. When modifying files:
-- **Neovim** - Two configs: `nvim` (LazyVim full) and `nvim_simple` (minimal). Plugin configs in `lua/plugins/`
-- **Tmux** - Multiplexer config at `home/.config/tmux/tmux.conf`. Prefix `Ctrl+Space`
-- **Ghostty** - Terminal config at `home/.config/ghostty/config`
-- **Herdr** - Agent multiplexer at `home/.config/herdr/config.toml`
-- **Shell** - Zsh config at `home/.zshrc`, Starship prompt at `home/.config/starship.toml`
+Dotfiles repository managing a macOS development environment. User setup instructions live in README.md.
 
-User setup instructions in README.md. Agent-specific guidance below.
+- **WezTerm** - Terminal at `home/.config/wezterm/wezterm.lua`
+- **Herdr** - Agent multiplexer at `home/.config/herdr/config.toml` (auto-starts from `.zshrc`)
+- **Neovim** - `home/.config/nvim_simple/` (linked to `~/.config/nvim`). Plugin specs in `lua/plugins/`
+- **Tmux** - `home/.config/tmux/tmux.conf`. Prefix `Ctrl+Space`. Kept as fallback to herdr
+- **Shell** - Zsh at `home/.zshrc`, Starship prompt at `home/.config/starship.toml`
+- **Claude Code** - Settings, statusline and hooks in `home/.claude/`
 
-## Theme Consistency
+## Bootstrap
 
-Entire setup uses **VSCode Dark+ theme** for visual consistency:
-- Neovim (nvim): `vscode.nvim` colorscheme
-- Neovim (nvim_simple): Rose Pine Moon theme
-- Tmux: Custom VSCode Dark+ colors for pane borders (#5A5A5A inactive, #569CD6 active)
-- Ghostty: VSCode Dark+ palette defined in config
-- Starship: Custom `vscode_dark_plus` palette defined in starship.toml
+`./bootstrap.sh` owns all symlinks and package installs. It is idempotent.
 
-When modifying theme/colors in any tool, maintain VSCode Dark+ color values to preserve consistency (nvim_simple uses Rose Pine independently).
+- New config file: add a `link` line to `bootstrap.sh`
+- New Homebrew package or app: add it to `Brewfile`
+- Verify with `./bootstrap.sh --dry-run` (should list nothing to change once applied)
+
+## Theme
+
+Everything uses **Rose Pine Moon**:
+- WezTerm: `config.color_scheme = "rose-pine-moon"`
+- Neovim: `rose-pine/neovim` with `dark_variant = 'moon'` and transparency
+- Herdr: `[theme] name = "rose-pine"`
+- Tmux: pane borders use Rose Pine Moon muted `#6e6a86` (inactive) and iris `#c4a7e7` (active)
+- Starship: minimal prompt using named terminal colors, so it follows the WezTerm scheme
+
+When changing colors anywhere, use Rose Pine Moon values: base `#232136`, surface `#2a273f`, overlay `#393552`, muted `#6e6a86`, subtle `#908caa`, text `#e0def4`, love `#eb6f92`, gold `#f6c177`, rose `#ea9a97`, pine `#3e8fb0`, foam `#9ccfd8`, iris `#c4a7e7`.
 
 ## File Structure
 
 ```
 .
 ├── home/                    # Mirrors ~ home directory structure
-│   ├── .bashrc             # Bash shell config
-│   ├── .zshrc              # Zsh shell config (loads nvm, bun, starship)
-│   ├── AGENTS.md           # Global agent instructions (agent-agnostic)
-│   ├── .claude/            # Claude Code settings and hooks (individual files symlinked to ~/.claude/)
-│   │   ├── hooks/          # Event hooks (caveman mode, prompt submit)
-│   │   ├── settings.json   # Claude Code settings
-│   │   ├── settings.local.json # Local overrides
-│   │   └── statusline-command.sh # Custom statusline script
-│   └── .config/            # Mirrors ~/.config structure
-│       ├── nvim/           # Neovim LazyVim configuration (full-featured)
-│       │   ├── init.lua    # Entry point
+│   ├── .bashrc
+│   ├── .zshrc              # Zsh config (nvm, bun, starship, herdr auto-start)
+│   ├── AGENTS.md           # Global agent instructions, linked for Claude, Codex, OpenCode
+│   ├── .claude/            # Claude Code configs (individual files symlinked to ~/.claude/)
+│   │   ├── hooks/          # herdr-agent-state.sh (reports agent state to herdr)
+│   │   ├── settings.json
+│   │   ├── settings.local.json # Gitignored machine-specific overrides
+│   │   └── statusline-command.sh
+│   └── .config/
+│       ├── nvim_simple/    # Neovim config
+│       │   ├── init.lua    # Loads vim_config, plugin, keys
 │       │   └── lua/
-│       │       ├── config/ # Core LazyVim configs (autocmds, keymaps, options, lazy)
-│       │       └── plugins/ # Plugin customizations
-│       ├── nvim_simple/    # Neovim lean configuration (minimal setup)
-│       │   ├── init.lua    # Entry point (loads vim_config, plugin, keys)
-│       │   └── lua/
-│       │       ├── vim_config.lua # Vim settings (leader, indentation, line numbers)
+│       │       ├── vim_config.lua # Leader, indentation, line numbers, search
 │       │       ├── keys.lua       # Custom keymaps
 │       │       ├── plugin.lua     # Lazy.nvim bootstrap
-│       │       └── plugins/       # Plugin specs (colorscheme, git, navigation, ui)
-│       ├── ghostty/
-│       │   ├── config      # Ghostty terminal config
-│       │   └── shaders/    # Custom GLSL shaders
-│       ├── tmux/
-│       │   └── tmux.conf   # Tmux config with vim-tmux-navigator integration
-│       ├── wezterm/
-│       │   └── wezterm.lua # WezTerm terminal config
-│       ├── herdr/
-│       │   └── config.toml # Herdr agent multiplexer config
-│       └── starship.toml   # Starship prompt config with custom palettes
+│       │       └── plugins/       # colorscheme, git, navigation, ui, treesitter, code-review
+│       ├── herdr/config.toml
+│       ├── tmux/tmux.conf
+│       ├── wezterm/wezterm.lua
+│       └── starship.toml
 ├── bootstrap.sh            # Idempotent setup: Brewfile, symlinks, agent instructions
 ├── Brewfile                # Every Homebrew package/app (keep in sync with installs)
-├── AGENTS.md               # Project-specific agent instructions for this repo
+├── AGENTS.md               # This file
 ├── CLAUDE.md -> AGENTS.md  # Symlink for Claude Code compatibility
 └── README.md               # User-facing setup and usage docs
 ```
 
 ## Agent Configuration
 
-Agent instructions managed at two levels:
+**Project-level (this repo)**: `AGENTS.md`, with `CLAUDE.md` symlinked to it.
 
-**Project-level (this repo)**:
-- `AGENTS.md` - Project-specific instructions for dotfiles repository
-- `CLAUDE.md` - Symlink to AGENTS.md for Claude Code compatibility
+**Global (all projects)**: `home/AGENTS.md` holds universal quality standards, commit preferences and bug fix workflows. `bootstrap.sh` links it to `~/AGENTS.md`, `~/.claude/CLAUDE.md`, `~/.codex/AGENTS.md` and `~/.config/opencode/AGENTS.md`.
 
-**Global (all projects)**:
-- `home/AGENTS.md` - Universal quality standards, commit preferences, bug fix workflows, engineering excellence rules
-- `~/.claude/CLAUDE.md` - Symlink to ~/AGENTS.md for Claude Code compatibility
-
-Setup global agent instructions:
-```bash
-ln -sf ~/Documents/Personal/dotfiles/home/AGENTS.md ~/AGENTS.md
-ln -sf ~/AGENTS.md ~/.claude/CLAUDE.md
-```
-
-Claude Code resolution order:
-1. Project-local ./CLAUDE.md (symlink -> ./AGENTS.md)
-2. Global ~/.claude/CLAUDE.md (symlink -> ~/AGENTS.md -> ~/Documents/Personal/dotfiles/home/AGENTS.md)
-
-Individual Claude Code config files symlinked from `home/.claude/` to `~/.claude/`:
-- hooks/ - Event-driven shell commands (caveman mode, prompt validation)
-- settings.json - Editor behavior, model preferences, feature flags
-- settings.local.json - Machine-specific overrides
-- statusline-command.sh - Custom terminal statusline
-
-**Why individual files instead of entire directory?** ~/.claude/ contains runtime state managed by Claude Code (history.jsonl, debug/, session-env/, file-history/, cache/). Symlinking entire directory would write runtime state into version-controlled repo. Individual file symlinks keep configs in repo while runtime state stays local.
+Claude Code files are symlinked individually from `home/.claude/` to `~/.claude/` because `~/.claude/` also holds runtime state (history.jsonl, debug/, session-env/, file-history/, cache/) that must not end up in the repo.
 
 ### Notification Hooks
 
-Notification hooks (permission prompts, idle state, task completion) removed since herdr UI provides visual feedback. Re-enable in settings.json if running agents in background:
+Notification hooks (permission prompts, idle state, task completion) are removed since the herdr UI shows agent state. Re-enable in settings.json if running agents in the background:
 
 ```json
 "hooks": {
@@ -126,137 +101,53 @@ Notification hooks (permission prompts, idle state, task completion) removed sin
     }]
   }]
 }
-
+```
 
 ## Development Workflows
 
-### Neovim Configuration
+### Neovim
 
-Two configs available:
-
-#### nvim (LazyVim - Full Featured)
-
-LazyVim-based setup. Plugin configs live in `home/.config/nvim/lua/plugins/`:
-- `colorscheme.lua` - Theme selection (vscode, kanagawa available)
-- `explorer.lua` - File explorer settings
-- `lsp.lua` - LSP configurations
-- `vim-tmux-navigator.lua` - Seamless tmux/vim pane navigation
-- `hotreload.lua` - Auto-reload nvim on config changes
-- `image.lua` - Image rendering in terminal
-
-Custom keymaps in `home/.config/nvim/lua/config/keymaps.lua`. LazyVim default keymaps: https://github.com/LazyVim/LazyVim/blob/main/lua/lazyvim/config/keymaps.lua
-
-#### nvim_simple (Lean Minimal)
-
-Minimal setup with essential plugins only. Structure:
-- `lua/vim_config.lua` - Core settings (leader=space, 2-space indent, hybrid line numbers, case-smart search)
+Structure of `home/.config/nvim_simple/`:
+- `lua/vim_config.lua` - Core settings (leader=space, 2-space indent, hybrid line numbers, smart-case search)
 - `lua/keys.lua` - Custom keymaps (Esc to save, Ctrl+a select all, paste preserving clipboard)
 - `lua/plugin.lua` - Lazy.nvim bootstrap
-- `lua/plugins/` - Plugin specs:
-  - `colorscheme.lua` - Rose Pine Moon theme with transparency
-  - `git.lua` - Neogit + Gitsigns for Git integration
-  - `navigation.lua` - Oil.nvim file explorer + Snacks.nvim picker/search
-  - `ui.lua` - which-key for keybinding hints
+- `lua/plugins/` - `colorscheme.lua` (Rose Pine), `git.lua` (Neogit + Gitsigns), `navigation.lua` (Oil + Snacks picker), `ui.lua` (which-key), `treesitter.lua`, `code-review.lua`
 
 Key bindings:
-- `<leader>e` - Open Oil.nvim file explorer
-- `<leader>g` - Open Neogit
+- `<leader>e` - Oil file explorer
+- `<leader>g` - Neogit
 - `<leader>f` - File picker (Snacks)
 - `<leader>s` - Text search (Snacks)
-- `<leader>b` - Buffer navigation (Snacks)
+- `<leader>b` - Buffers (Snacks)
 - `gd` - Jump to LSP definition
 
-Switch between configs by changing nvim symlink target in ~/.config/nvim.
+### Herdr
 
-### Tmux Configuration
-
-Prefix: `Ctrl+Space` (not default Ctrl+b)
-
-Key patterns:
-- `prefix + r` - Reload config from ~/.config/tmux/tmux.conf
-- `v` - Vertical split (preserves current path)
-- `s` - Horizontal split (preserves current path)
-- Vim-style copy mode bindings (v/V/y)
-- `Ctrl+h/j/k/l` - Navigate between vim/tmux panes seamlessly (vim-tmux-navigator)
-
-Plugins managed by tpm (Tmux Plugin Manager):
-- christoomey/vim-tmux-navigator
-- catppuccin/tmux@v2.1.0 (visual only, colors overridden by VSCode Dark+ palette)
-
-Terminal features:
-- 256 color + RGB support
-- Passthrough enabled for Kitty graphics protocol (image.nvim support)
-- Extended keys with CSI-u format for better modifier key support
-
-### Shell Environment
-
-Zsh with:
-- Starship prompt (config in starship.toml)
-- nvm for Node.js version management
-- Bun runtime
-- zsh-syntax-highlighting with Catppuccin Macchiato theme
-
-### Herdr Configuration
-
-Agent multiplexer config at `home/.config/herdr/config.toml` (symlinked to `~/.config/herdr/config.toml`).
-
-Prefix: `Ctrl+Space` (matches tmux)
-
-Key patterns (tmux-style):
+Prefix: `Ctrl+Space` (matches tmux). Tmux-style keys:
 - `prefix + ?` - Help menu
-- `prefix + shift+s` - Settings (moved to make room for splits)
+- `prefix + shift+s` - Settings
 - `prefix + c` - New tab
-- `prefix + v` - Vertical split (matches tmux)
-- `prefix + s` - Horizontal split (matches tmux)
-- `prefix + h/j/k/l` - Focus pane left/down/up/right
+- `prefix + v` / `prefix + s` - Vertical / horizontal split
+- `prefix + h/j/k/l` - Focus pane
 - `prefix + w` - Workspace picker
 - `prefix + g` - Goto
 - `prefix + shift+r` - Reload config
 
-UI settings:
-- `agent_panel_sort = "spaces"` - Group agents by workspace
+`agent_panel_sort = "spaces"` groups agents by workspace. Default config: `herdr --default-config`.
 
-Reload config without restart:
-```bash
-herdr server reload-config
-```
+### Tmux
 
-Default config generated via `herdr --default-config`.
+Prefix: `Ctrl+Space`. `prefix + r` reloads, `v`/`s` split (keeping path), vim-style copy mode (v/V/y). Plugins via tpm: vim-tmux-navigator and catppuccin/tmux (status line only; pane borders are Rose Pine). Passthrough enabled for the Kitty graphics protocol, extended keys in CSI-u format.
 
-### Theme Development
+### Shell
 
-Multiple theme palettes defined in home/.config/starship.toml:
-- `vscode_dark_plus` (active)
-- `catppuccin_mocha`
-- `kanagawa`
-- `gruvbox_dark`
-
-When switching themes system-wide:
-1. Update Neovim colorscheme in `home/.config/nvim/lua/plugins/colorscheme.lua`
-2. Update tmux pane border colors in `home/.tmux.conf`
-3. Update Ghostty palette in `home/.config/ghostty/config`
-4. Update starship palette in `home/.config/starship.toml` (line 29: `palette = '...'`)
-
-## Key Integration Points
-
-**Vim-Tmux Navigation**: Seamless pane switching between Neovim and Tmux using `Ctrl+h/j/k/l`. Both tools configured for this integration:
-- Tmux: Uses christoomey/vim-tmux-navigator plugin
-- Neovim: Plugin config in `home/.config/nvim/lua/plugins/vim-tmux-navigator.lua`
-
-**Extended Keys**: Tmux and Ghostty both configured for extended keys (CSI-u format) to support modern terminal capabilities and better modifier key handling.
-
-**Graphics Protocol**: Tmux passthrough enabled, allows image.nvim to render images in terminal via Kitty graphics protocol.
-
-## Bootstrap
-
-`./bootstrap.sh` owns all symlinks and package installs. When adding a new config file, add a `link` line there. When installing a Homebrew package, add it to `Brewfile`. Verify with `./bootstrap.sh --dry-run`.
+Zsh with Starship, nvm, Bun, direnv, zsh-autosuggestions (`Ctrl+f` accepts) and zsh-syntax-highlighting. Herdr auto-starts unless already inside it.
 
 ## No Build/Test Commands
 
-This is a dotfiles repository. No compilation, linting, or test commands. Changes typically applied by:
-- Neovim: Auto-reloads on config save (hotreload.lua)
-- Tmux: `prefix + r` to source ~/.config/tmux/tmux.conf
+This is a dotfiles repository. No compilation, linting, or test commands. Changes apply by:
+- Neovim: restart, or `:Lazy sync` for plugin changes
+- WezTerm: reloads config automatically
 - Herdr: `herdr server reload-config` or `prefix + shift+r`
-- Shell: `source ~/.zshrc` or restart terminal
-- Ghostty: Automatically reloads config
-- WezTerm: Automatically reloads config
+- Tmux: `prefix + r`
+- Shell: `source ~/.zshrc` or open a new terminal

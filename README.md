@@ -1,15 +1,15 @@
 # Dotfiles
 
-Personal macOS development environment configuration. Unified VSCode Dark+ theme across terminal, editor, and shell.
+Personal macOS development environment. WezTerm + herdr + Neovim, Rose Pine Moon everywhere.
 
 ## What's Included
 
-- **Neovim** - Two configs available: `nvim` (full LazyVim) and `nvim_simple` (minimal lean setup)
-- **Tmux** - Terminal multiplexer with vim-style navigation
-- **Ghostty** - Terminal emulator
-- **Herdr** - Agent multiplexer with tmux-style keybindings
+- **WezTerm** - Terminal emulator
+- **Herdr** - Agent multiplexer with tmux-style keys (auto-starts in every shell)
+- **Neovim** - Minimal config (`nvim_simple`): Oil, Snacks picker, Neogit, which-key
+- **Tmux** - Fallback multiplexer with vim-style navigation
 - **Shell** - Zsh with Starship prompt
-- **Claude Code** - Settings, hooks, and agent instructions
+- **Claude Code** - Settings, statusline, herdr hook, and global agent instructions
 
 ## Setup
 
@@ -23,73 +23,27 @@ cd ~/Documents/Personal/dotfiles && ./bootstrap.sh
 **What it does:**
 1. Installs Homebrew if missing, then everything in `Brewfile` (`brew bundle --no-upgrade`)
 2. Links `~/.dotfiles` to this repo, so configs and scripts have one stable path
-3. Symlinks every config (zsh, nvim, ghostty, tmux, wezterm, herdr, starship, Claude Code) into `~`. A real file already in the way is moved to `<file>.bak`
+3. Symlinks every config (zsh, nvim, wezterm, herdr, tmux, starship, Claude Code) into `~`. A real file already in the way is moved to `<file>.bak`
 4. Links `home/AGENTS.md` as the global instructions for Claude (`~/.claude/CLAUDE.md`), Codex (`~/.codex/AGENTS.md`) and OpenCode
 5. Installs tpm, nvm + Node LTS, Bun and Claude Code if missing
 
 **Keeping it reproducible:** installed something with `brew install`? Add it to `Brewfile`. New config file? Add a `link` line to `bootstrap.sh`. `brew bundle cleanup --file=Brewfile` lists what is installed but not in the Brewfile.
 
-Neovim config defaults to `nvim_simple`. Use `NVIM_CONFIG=nvim ./bootstrap.sh` for the full LazyVim one.
-
-## Key Features
-
-### Unified Theme
-
-VSCode Dark+ theme across entire stack:
-- Neovim colorscheme
-- Tmux pane borders
-- Ghostty terminal palette
-- Starship prompt colors
-
-### Seamless Navigation
-
-`Ctrl+h/j/k/l` navigates between Neovim and Tmux panes without switching mental models.
-
-### Dual Neovim Configs
-
-Switch between full-featured LazyVim (`nvim`) and minimal lean setup (`nvim_simple`):
-
-```bash
-# Switch to minimal config
-ln -sfn ~/.dotfiles/home/.config/nvim_simple ~/.config/nvim
-
-# Switch back to full config
-ln -sfn ~/.dotfiles/home/.config/nvim ~/.config/nvim
-```
-
 ## Usage
 
 ### Neovim
 
-**nvim (LazyVim):**
 - Leader: `Space`
-- File explorer: `<leader>e`
-- Find files: `<leader>ff`
-- Live grep: `<leader>sg`
-
-LazyVim keymaps: https://github.com/LazyVim/LazyVim/blob/main/lua/lazyvim/config/keymaps.lua
-
-**nvim_simple:**
-- Leader: `Space`
-- File explorer: `<leader>e` (Oil.nvim)
+- File explorer: `<leader>e` (Oil)
 - Git: `<leader>g` (Neogit)
 - Find files: `<leader>f`
 - Search text: `<leader>s`
 - Buffers: `<leader>b`
-
-### Tmux
-
-Prefix: `Ctrl+Space`
-
-- `prefix + r` - Reload config
-- `prefix + v` - Vertical split
-- `prefix + s` - Horizontal split
-- `Ctrl+h/j/k/l` - Navigate panes (works with Neovim)
-- `prefix + [` - Copy mode
+- `Esc` in insert mode also saves
 
 ### Herdr
 
-Prefix: `Ctrl+Space` (matches Tmux)
+Prefix: `Ctrl+Space`
 
 - `prefix + ?` - Help
 - `prefix + c` - New tab
@@ -99,77 +53,64 @@ Prefix: `Ctrl+Space` (matches Tmux)
 - `prefix + w` - Workspace picker
 - `prefix + shift+r` - Reload config
 
+### Tmux
+
+Prefix: `Ctrl+Space`
+
+- `prefix + r` - Reload config
+- `prefix + v` / `prefix + s` - Splits
+- `Ctrl+h/j/k/l` - Navigate panes (works with Neovim)
+- `prefix + [` - Copy mode
+- `prefix + I` - Install plugins (first run)
+
 ### Shell
 
-Starship prompt active by default. NVM and Bun loaded automatically (if installed).
+Starship prompt, autosuggestions (`Ctrl+f` to accept), syntax highlighting. NVM and Bun loaded automatically.
+
+## Theme
+
+Rose Pine Moon: WezTerm `color_scheme`, Neovim `rose-pine` (moon variant), herdr `rose-pine` theme, tmux pane borders. Starship uses named colors so it follows the terminal scheme.
 
 ## Customization
 
-### Local Overrides
-
-Create `~/.claude/settings.local.json` for machine-specific Claude Code settings without affecting version control.
-
-### Theme Switching
-
-Alternative themes available in `starship.toml`:
-- `vscode_dark_plus` (active)
-- `catppuccin_mocha`
-- `kanagawa`
-- `gruvbox_dark`
-
-Change line 29 in `starship.toml` to switch.
-
-### Tmux Plugins
-
-Install Tmux plugins after setup:
-1. Open Tmux
-2. Press `prefix + I` (capital i) to install plugins via tpm
+Create `~/.claude/settings.local.json` for machine-specific Claude Code settings. It is gitignored.
 
 ## Troubleshooting
 
-### Symlinks not working
+- **Symlink missing or wrong:** run `./bootstrap.sh --dry-run` to see what is off, then `./bootstrap.sh`
+- **Neovim plugins not loading:** run `:Lazy sync` inside Neovim
+- **Tmux prefix not responding:** prefix is `Ctrl+Space`, not `Ctrl+b`
 
-Check target paths match your clone location:
-```bash
-readlink ~/.zshrc  # Should point to your dotfiles/home/.zshrc
-```
+## Retired
 
-### Neovim plugins not loading
+Removed configs, kept in git history. Restore one with `git checkout <commit> -- <path>`:
 
-Run `:Lazy sync` inside Neovim to install/update plugins.
-
-### Tmux prefix not responding
-
-Check for conflicting keybindings. Default prefix is `Ctrl+Space`, not `Ctrl+b`.
-
-### Colors look wrong
-
-Ensure terminal supports true color:
-```bash
-# Should show smooth color gradient
-curl -s https://raw.githubusercontent.com/JohnMorales/dotfiles/master/colors/24-bit-color.sh | bash
-```
+| Config | Path | Last commit with it |
+|---|---|---|
+| Ghostty terminal | `home/.config/ghostty/` | `cadbbfc` |
+| Warp themes | `.warp-themes/` | `cadbbfc` |
+| LazyVim Neovim config | `home/.config/nvim/` | `cadbbfc` |
+| Caveman mode hooks | `home/.claude/hooks/caveman-*` | `cadbbfc` |
 
 ## Structure
 
 ```
 .
 ├── home/
-│   ├── .bashrc
 │   ├── .zshrc
+│   ├── .bashrc
+│   ├── AGENTS.md         # Global agent instructions
 │   ├── .claude/          # Claude Code configs
 │   └── .config/
-│       ├── nvim/         # Full LazyVim config
-│       ├── nvim_simple/  # Minimal lean config
-│       ├── ghostty/
-│       ├── tmux/
+│       ├── nvim_simple/  # Neovim config
 │       ├── wezterm/
 │       ├── herdr/
+│       ├── tmux/
 │       └── starship.toml
 ├── bootstrap.sh          # One-command machine setup (safe to re-run)
 ├── Brewfile              # Every Homebrew package and app
-├── CLAUDE.md             # Agent instructions
-└── README.md             # This file
+├── AGENTS.md             # Agent instructions for this repo (CLAUDE.md links here)
+└── README.md
 ```
 
 ## Working with Claude Code

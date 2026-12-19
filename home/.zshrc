@@ -15,9 +15,6 @@ export NVM_DIR="$HOME/.nvm"
 export BUN_INSTALL="$HOME/.bun"
 export PATH="$BUN_INSTALL/bin:$PATH"
 
-# ghostty
-export PATH="/Applications/Ghostty.app/Contents/MacOS:$PATH"
-
 # zsh-syntax-highlighting
 if [ ! -f /opt/homebrew/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh ]; then
   if command -v brew &> /dev/null; then

@@ -36,7 +36,6 @@ brew "xcodegen"
 brew "asc"
 
 # Apps
-cask "ghostty" unless File.exist?("/Applications/Ghostty.app") # installed outside brew here
 cask "wezterm"
 cask "hammerspoon"
 cask "opensuperwhisper"

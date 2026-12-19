@@ -7,8 +7,6 @@
 # Steps: Homebrew -> Brewfile -> ~/.dotfiles link -> config symlinks ->
 # global AGENTS.md for every agent -> tpm, nvm/node, bun, Claude Code.
 # A real file sitting where a symlink should go is moved to <file>.bak first.
-#
-# Pick the Neovim config with NVIM_CONFIG=nvim or nvim_simple (default).
 
 set -euo pipefail
 
@@ -17,7 +15,6 @@ DRY_RUN=0
 
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 DOTFILES="$HOME/.dotfiles"
-NVIM_CONFIG="${NVIM_CONFIG:-nvim_simple}"
 
 say()  { printf '\033[1;34m==>\033[0m %s\n' "$*"; }
 run()  { if ((DRY_RUN)); then echo "    would run: $*"; else "$@"; fi; }
@@ -70,8 +67,7 @@ fi
 say "Config symlinks"
 link .zshrc                         "$HOME/.zshrc"
 link .bashrc                        "$HOME/.bashrc"
-link ".config/$NVIM_CONFIG"         "$HOME/.config/nvim"
-link .config/ghostty                "$HOME/.config/ghostty"
+link .config/nvim_simple            "$HOME/.config/nvim"
 link .config/tmux/tmux.conf         "$HOME/.config/tmux/tmux.conf"
 link .config/wezterm/wezterm.lua    "$HOME/.config/wezterm/wezterm.lua"
 link .config/herdr/config.toml      "$HOME/.config/herdr/config.toml"

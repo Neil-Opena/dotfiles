@@ -70,11 +70,9 @@
     "command": "/bin/bash ~/.claude/statusline-command.sh"
   },
   "enabledPlugins": {
-    "caveman@caveman": true,
     "document-skills@anthropic-agent-skills": false,
     "expo@expo-plugins": false,
     "figma@claude-plugins-official": false,
-    "warp@claude-code-warp": true,
     "swift-lsp@claude-plugins-official": true
   },
   "tui": "fullscreen",
