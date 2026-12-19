@@ -60,6 +60,8 @@ When modifying theme/colors in any tool, maintain VSCode Dark+ color values to p
 │       ├── herdr/
 │       │   └── config.toml # Herdr agent multiplexer config
 │       └── starship.toml   # Starship prompt config with custom palettes
+├── bootstrap.sh            # Idempotent setup: Brewfile, symlinks, agent instructions
+├── Brewfile                # Every Homebrew package/app (keep in sync with installs)
 ├── AGENTS.md               # Project-specific agent instructions for this repo
 ├── CLAUDE.md -> AGENTS.md  # Symlink for Claude Code compatibility
 └── README.md               # User-facing setup and usage docs
@@ -244,6 +246,10 @@ When switching themes system-wide:
 **Extended Keys**: Tmux and Ghostty both configured for extended keys (CSI-u format) to support modern terminal capabilities and better modifier key handling.
 
 **Graphics Protocol**: Tmux passthrough enabled, allows image.nvim to render images in terminal via Kitty graphics protocol.
+
+## Bootstrap
+
+`./bootstrap.sh` owns all symlinks and package installs. When adding a new config file, add a `link` line there. When installing a Homebrew package, add it to `Brewfile`. Verify with `./bootstrap.sh --dry-run`.
 
 ## No Build/Test Commands
 

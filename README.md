@@ -11,75 +11,25 @@ Personal macOS development environment configuration. Unified VSCode Dark+ theme
 - **Shell** - Zsh with Starship prompt
 - **Claude Code** - Settings, hooks, and agent instructions
 
-## Prerequisites
-
-Install via Homebrew:
-
-```bash
-# Core tools
-brew install neovim tmux zsh starship
-
-# Terminal emulators (choose one)
-brew install --cask ghostty
-# or: brew install --cask wezterm
-
-# Agent multiplexer
-brew install herdr
-
-# Optional: Tmux Plugin Manager
-git clone https://github.com/tmux-plugins/tpm ~/.tmux/plugins/tpm
-
-# Optional: Node version manager
-curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.39.0/install.sh | bash
-
-# Optional: Bun runtime
-curl -fsSL https://bun.sh/install | bash
-```
-
 ## Setup
 
-Clone this repo, then create symlinks:
-
 ```bash
-# Replace <path_to_dotfiles> with actual path (e.g., ~/Documents/Personal/dotfiles)
-DOTFILES=<path_to_dotfiles>
-
-# Shell configs
-ln -sf $DOTFILES/home/.bashrc ~/.bashrc
-ln -sf $DOTFILES/home/.zshrc ~/.zshrc
-
-# Create config directories
-mkdir -p ~/.config/tmux ~/.config/wezterm ~/.config/herdr ~/.claude
-
-# Neovim (choose one)
-# Option 1: Full LazyVim setup
-ln -sf $DOTFILES/home/.config/nvim ~/.config/nvim
-
-# Option 2: Minimal lean config
-# ln -sf $DOTFILES/home/.config/nvim_simple ~/.config/nvim
-
-# Other configs
-ln -sf $DOTFILES/home/.config/ghostty ~/.config/ghostty
-ln -sf $DOTFILES/home/.config/tmux/tmux.conf ~/.config/tmux/tmux.conf
-ln -sf $DOTFILES/home/.config/wezterm/wezterm.lua ~/.config/wezterm/wezterm.lua
-ln -sf $DOTFILES/home/.config/starship.toml ~/.config/starship.toml
-ln -sf $DOTFILES/home/.config/herdr/config.toml ~/.config/herdr/config.toml
-
-# Claude Code (individual files, not entire directory)
-ln -sf $DOTFILES/home/.claude/CLAUDE.md ~/.claude/CLAUDE.md
-ln -sf $DOTFILES/home/.claude/hooks ~/.claude/hooks
-ln -sf $DOTFILES/home/.claude/settings.json ~/.claude/settings.json
-ln -sf $DOTFILES/home/.claude/settings.local.json ~/.claude/settings.local.json
-ln -sf $DOTFILES/home/.claude/statusline-command.sh ~/.claude/statusline-command.sh
+git clone git@github.com:Neil-Opena/dotfiles.git ~/Documents/Personal/dotfiles
+cd ~/Documents/Personal/dotfiles && ./bootstrap.sh
 ```
 
-Verify symlinks created:
+**When to run `./bootstrap.sh`:** on a new Mac, after pulling changes from another machine, or any time something feels off. It is safe to re-run. It only fills in what is missing and never upgrades packages. Add `--dry-run` to see what it would change first.
 
-```bash
-ls -la ~ | grep "^l"
-ls -la ~/.config | grep "^l"
-ls -la ~/.claude | grep "^l"
-```
+**What it does:**
+1. Installs Homebrew if missing, then everything in `Brewfile` (`brew bundle --no-upgrade`)
+2. Links `~/.dotfiles` to this repo, so configs and scripts have one stable path
+3. Symlinks every config (zsh, nvim, ghostty, tmux, wezterm, herdr, starship, Claude Code) into `~`. A real file already in the way is moved to `<file>.bak`
+4. Links `home/AGENTS.md` as the global instructions for Claude (`~/.claude/CLAUDE.md`), Codex (`~/.codex/AGENTS.md`) and OpenCode
+5. Installs tpm, nvm + Node LTS, Bun and Claude Code if missing
+
+**Keeping it reproducible:** installed something with `brew install`? Add it to `Brewfile`. New config file? Add a `link` line to `bootstrap.sh`. `brew bundle cleanup --file=Brewfile` lists what is installed but not in the Brewfile.
+
+Neovim config defaults to `nvim_simple`. Use `NVIM_CONFIG=nvim ./bootstrap.sh` for the full LazyVim one.
 
 ## Key Features
 
@@ -101,12 +51,10 @@ Switch between full-featured LazyVim (`nvim`) and minimal lean setup (`nvim_simp
 
 ```bash
 # Switch to minimal config
-rm ~/.config/nvim
-ln -sf $DOTFILES/home/.config/nvim_simple ~/.config/nvim
+ln -sfn ~/.dotfiles/home/.config/nvim_simple ~/.config/nvim
 
 # Switch back to full config
-rm ~/.config/nvim
-ln -sf $DOTFILES/home/.config/nvim ~/.config/nvim
+ln -sfn ~/.dotfiles/home/.config/nvim ~/.config/nvim
 ```
 
 ## Usage
@@ -218,6 +166,8 @@ curl -s https://raw.githubusercontent.com/JohnMorales/dotfiles/master/colors/24-
 │       ├── wezterm/
 │       ├── herdr/
 │       └── starship.toml
+├── bootstrap.sh          # One-command machine setup (safe to re-run)
+├── Brewfile              # Every Homebrew package and app
 ├── CLAUDE.md             # Agent instructions
 └── README.md             # This file
 ```

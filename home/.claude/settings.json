@@ -54,34 +54,12 @@
   "hooks": {
     "SessionStart": [
       {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "\"/Users/neilopena/.nvm/versions/node/v24.11.0/bin/node\" \"/Users/neilopena/.claude/hooks/caveman-activate.js\"",
-            "timeout": 5,
-            "statusMessage": "Loading caveman mode..."
-          }
-        ]
-      },
-      {
         "matcher": "*",
         "hooks": [
           {
             "type": "command",
             "command": "bash '/Users/neilopena/.claude/hooks/herdr-agent-state.sh' session",
             "timeout": 10
-          }
-        ]
-      }
-    ],
-    "UserPromptSubmit": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "\"/Users/neilopena/.nvm/versions/node/v24.11.0/bin/node\" \"/Users/neilopena/.claude/hooks/caveman-mode-tracker.js\"",
-            "timeout": 5,
-            "statusMessage": "Tracking caveman mode..."
           }
         ]
       }
@@ -96,7 +74,8 @@
     "document-skills@anthropic-agent-skills": false,
     "expo@expo-plugins": false,
     "figma@claude-plugins-official": false,
-    "warp@claude-code-warp": true
+    "warp@claude-code-warp": true,
+    "swift-lsp@claude-plugins-official": true
   },
   "tui": "fullscreen",
   "skipDangerousModePermissionPrompt": true,
