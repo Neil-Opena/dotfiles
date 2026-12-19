@@ -35,6 +35,9 @@ brew "watchman"
 brew "xcodegen"
 brew "asc"
 
+# Fonts (skipped if already installed by hand)
+cask "font-hack-nerd-font" unless Dir.glob(File.expand_path("~/Library/Fonts/HackNerdFont-*")).any?
+
 # Apps
 cask "wezterm"
 cask "hammerspoon"

@@ -25,7 +25,9 @@ cd ~/Documents/Personal/dotfiles && ./bootstrap.sh
 2. Links `~/.dotfiles` to this repo, so configs and scripts have one stable path
 3. Symlinks every config (zsh, nvim, wezterm, herdr, tmux, starship, Claude Code) into `~`. A real file already in the way is moved to `<file>.bak`
 4. Links `home/AGENTS.md` as the global instructions for Claude (`~/.claude/CLAUDE.md`), Codex (`~/.codex/AGENTS.md`) and OpenCode
-5. Installs tpm, nvm + Node LTS, Bun and Claude Code if missing
+5. Applies macOS settings from `macos.sh` (dark mode, key repeat, dock, Finder)
+6. Installs tpm, nvm + Node LTS, Bun and Claude Code if missing
+7. Lists brew packages installed here but missing from `Brewfile` (report only, never removes)
 
 **Keeping it reproducible:** installed something with `brew install`? Add it to `Brewfile`. New config file? Add a `link` line to `bootstrap.sh`. `brew bundle cleanup --file=Brewfile` lists what is installed but not in the Brewfile.
 
@@ -67,6 +69,8 @@ Prefix: `Ctrl+Space`
 
 Starship prompt, autosuggestions (`Ctrl+f` to accept), syntax highlighting. NVM and Bun loaded automatically.
 
+Aliases and `EDITOR` live in `home/.config/shell/common.sh`, shared by zsh and bash. On Windows Git Bash, copy `.bashrc` and `common.sh` to the same places in your home folder.
+
 ## Theme
 
 Rose Pine Moon: WezTerm `color_scheme`, Neovim `rose-pine` (moon variant), herdr `rose-pine` theme, tmux pane borders. Starship uses named colors so it follows the terminal scheme.
@@ -92,6 +96,10 @@ Removed configs, kept in git history. Restore one with `git checkout <commit> --
 | LazyVim Neovim config | `home/.config/nvim/` | `cadbbfc` |
 | Caveman mode hooks | `home/.claude/hooks/caveman-*` | `cadbbfc` |
 
+## Why not Nix?
+
+Considered (Kun Chen's nix-darwin + home-manager setup). Skipped: with one Mac, its main gains (rollback, pinned versions, auto-removal) add little over bootstrap + Brewfile + git, and apps and mobile tools would still come from Homebrew. Don't run it alongside bootstrap: two package lists drift, and Nix's `zap` cleanup uninstalls anything it doesn't know about. Revisit as a full replacement if you have 2+ Macs that must match exactly or start using Linux dev machines.
+
 ## Structure
 
 ```
@@ -103,12 +111,14 @@ Removed configs, kept in git history. Restore one with `git checkout <commit> --
 │   ├── .claude/          # Claude Code configs
 │   └── .config/
 │       ├── nvim_simple/  # Neovim config
+│       ├── shell/        # Aliases + EDITOR shared by zsh and bash
 │       ├── wezterm/
 │       ├── herdr/
 │       ├── tmux/
 │       └── starship.toml
 ├── bootstrap.sh          # One-command machine setup (safe to re-run)
 ├── Brewfile              # Every Homebrew package and app
+├── macos.sh              # macOS system settings (run by bootstrap)
 ├── AGENTS.md             # Agent instructions for this repo (CLAUDE.md links here)
 └── README.md
 ```

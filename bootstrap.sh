@@ -5,7 +5,8 @@
 #   ./bootstrap.sh --dry-run  show what would change, change nothing
 #
 # Steps: Homebrew -> Brewfile -> ~/.dotfiles link -> config symlinks ->
-# global AGENTS.md for every agent -> tpm, nvm/node, bun, Claude Code.
+# global AGENTS.md for every agent -> macOS settings (macos.sh) ->
+# tpm, nvm/node, bun, Claude Code -> warn about brew packages not in Brewfile.
 # A real file sitting where a symlink should go is moved to <file>.bak first.
 
 set -euo pipefail
@@ -67,6 +68,7 @@ fi
 say "Config symlinks"
 link .zshrc                         "$HOME/.zshrc"
 link .bashrc                        "$HOME/.bashrc"
+link .config/shell/common.sh        "$HOME/.config/shell/common.sh"
 link .config/nvim_simple            "$HOME/.config/nvim"
 link .config/tmux/tmux.conf         "$HOME/.config/tmux/tmux.conf"
 link .config/wezterm/wezterm.lua    "$HOME/.config/wezterm/wezterm.lua"
@@ -85,6 +87,10 @@ link AGENTS.md                      "$HOME/AGENTS.md"
 link AGENTS.md                      "$HOME/.claude/CLAUDE.md"
 link AGENTS.md                      "$HOME/.codex/AGENTS.md"
 link AGENTS.md                      "$HOME/.config/opencode/AGENTS.md"
+
+# --- macOS settings -----------------------------------------------------------
+say "macOS settings"
+if ((DRY_RUN)); then "$REPO/macos.sh" --dry-run; else "$REPO/macos.sh"; fi
 
 # --- Things Homebrew doesn't cover --------------------------------------------
 say "Tmux plugin manager"
@@ -106,5 +112,16 @@ say "Bun"
 
 say "Claude Code"
 command -v claude >/dev/null 2>&1 || run npm install -g @anthropic-ai/claude-code
+
+# --- Drift check: report only, never removes ----------------------------------
+unlisted="$(brew bundle cleanup --file="$REPO/Brewfile" 2>/dev/null | awk '
+  /^Would uninstall casks:/    { kind="cask";    next }
+  /^Would uninstall formulae:/ { kind="formula"; next }
+  /^Would/                     { kind="";        next }
+  kind != ""                   { printf "    %-8s %s\n", kind ":", $0 }')"
+if [[ -n "$unlisted" ]]; then
+  say "Not in Brewfile (add them, or brew uninstall if unwanted)"
+  echo "$unlisted"
+fi
 
 say "Done. Open a new terminal. In tmux, press prefix + I once to install plugins."

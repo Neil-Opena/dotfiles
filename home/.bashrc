@@ -1,4 +1,5 @@
-# ~/.bashrc
+# ~/.bashrc - also used on Windows (Git Bash)
 
-eval "$(starship init bash)"
-. "$HOME/.cargo/env"
+[ -f "$HOME/.config/shell/common.sh" ] && . "$HOME/.config/shell/common.sh"
+
+command -v starship >/dev/null 2>&1 && eval "$(starship init bash)"

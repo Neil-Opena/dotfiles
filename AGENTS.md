@@ -19,6 +19,7 @@ Dotfiles repository managing a macOS development environment. User setup instruc
 
 - New config file: add a `link` line to `bootstrap.sh`
 - New Homebrew package or app: add it to `Brewfile`
+- New macOS setting: add a `set_default` line to `macos.sh`
 - Verify with `./bootstrap.sh --dry-run` (should list nothing to change once applied)
 
 ## Theme
@@ -37,7 +38,7 @@ When changing colors anywhere, use Rose Pine Moon values: base `#232136`, surfac
 ```
 .
 ├── home/                    # Mirrors ~ home directory structure
-│   ├── .bashrc
+│   ├── .bashrc             # Bash config, also used on Windows Git Bash
 │   ├── .zshrc              # Zsh config (nvm, bun, starship, herdr auto-start)
 │   ├── AGENTS.md           # Global agent instructions, linked for Claude, Codex, OpenCode
 │   ├── .claude/            # Claude Code configs (individual files symlinked to ~/.claude/)
@@ -53,12 +54,14 @@ When changing colors anywhere, use Rose Pine Moon values: base `#232136`, surfac
 │       │       ├── keys.lua       # Custom keymaps
 │       │       ├── plugin.lua     # Lazy.nvim bootstrap
 │       │       └── plugins/       # colorscheme, git, navigation, ui, treesitter, code-review
+│       ├── shell/common.sh # EDITOR, aliases, cargo: shared by zsh and bash
 │       ├── herdr/config.toml
 │       ├── tmux/tmux.conf
 │       ├── wezterm/wezterm.lua
 │       └── starship.toml
 ├── bootstrap.sh            # Idempotent setup: Brewfile, symlinks, agent instructions
 ├── Brewfile                # Every Homebrew package/app (keep in sync with installs)
+├── macos.sh                # macOS defaults (dark mode, key repeat, dock, Finder)
 ├── AGENTS.md               # This file
 ├── CLAUDE.md -> AGENTS.md  # Symlink for Claude Code compatibility
 └── README.md               # User-facing setup and usage docs
@@ -140,6 +143,8 @@ Prefix: `Ctrl+Space` (matches tmux). Tmux-style keys:
 Prefix: `Ctrl+Space`. `prefix + r` reloads, `v`/`s` split (keeping path), vim-style copy mode (v/V/y). Plugins via tpm: vim-tmux-navigator and catppuccin/tmux (status line only; pane borders are Rose Pine). Passthrough enabled for the Kitty graphics protocol, extended keys in CSI-u format.
 
 ### Shell
+
+Shared EDITOR, aliases and guarded cargo setup live in `home/.config/shell/common.sh`, sourced by both `.zshrc` and `.bashrc`. Put new aliases there, not in either rc file. `.bashrc` stays minimal and portable for Windows Git Bash.
 
 Zsh with Starship, nvm, Bun, direnv, zsh-autosuggestions (`Ctrl+f` accepts) and zsh-syntax-highlighting. Herdr auto-starts unless already inside it.
 
