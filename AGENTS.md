@@ -20,6 +20,9 @@ Dotfiles repository managing a macOS development environment. User setup instruc
 - New config file: add a `link` line to `bootstrap.sh`
 - New Homebrew package or app: add it to `Brewfile`
 - New macOS setting: add a `set_default` line to `macos.sh`
+- Never commit personal data (emails, names, SSH key paths). The repo is public. Machine-specific values go in files bootstrap writes outside the repo: `~/.gitconfig.local`, `~/.gitconfig.personal`, `~/.config/dotfiles/local.env`
+- Bootstrap prompts only in a terminal. When running it as an agent, pass answers as env vars (see the header of `bootstrap.sh`) or rely on saved answers
+- Brewfile conditionals must read `HOMEBREW_*` env vars: Homebrew strips everything else
 - Verify with `./bootstrap.sh --dry-run` (should list nothing to change once applied)
 
 ## Theme
@@ -39,6 +42,7 @@ When changing colors anywhere, use Rose Pine Moon values: base `#232136`, surfac
 .
 ├── home/                    # Mirrors ~ home directory structure
 │   ├── .bashrc             # Bash config, also used on Windows Git Bash
+│   ├── .gitconfig          # Shared git settings; includes ~/.gitconfig.local for identity
 │   ├── .zshrc              # Zsh config (nvm, bun, starship, herdr auto-start)
 │   ├── AGENTS.md           # Global agent instructions, linked for Claude, Codex, OpenCode
 │   ├── .claude/            # Claude Code configs (individual files symlinked to ~/.claude/)
@@ -54,6 +58,7 @@ When changing colors anywhere, use Rose Pine Moon values: base `#232136`, surfac
 │       │       ├── keys.lua       # Custom keymaps
 │       │       ├── plugin.lua     # Lazy.nvim bootstrap
 │       │       └── plugins/       # colorscheme, git, navigation, ui, treesitter, code-review
+│       ├── git/ignore      # Global gitignore
 │       ├── shell/common.sh # EDITOR, aliases, cargo: shared by zsh and bash
 │       ├── herdr/config.toml
 │       ├── tmux/tmux.conf

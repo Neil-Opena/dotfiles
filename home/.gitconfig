@@ -1,0 +1,8 @@
+# Shared git settings. Identity (name, emails, per-folder rules, SSH keys) lives
+# in ~/.gitconfig.local, written by ./bootstrap.sh and never committed.
+[core]
+	editor = nvim
+[init]
+	defaultBranch = main
+[include]
+	path = ~/.gitconfig.local

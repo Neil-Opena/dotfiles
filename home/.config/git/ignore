@@ -1,0 +1,3 @@
+# Global gitignore for every repo
+.DS_Store
+**/.claude/settings.local.json

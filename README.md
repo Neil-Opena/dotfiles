@@ -20,10 +20,14 @@ cd ~/Documents/Personal/dotfiles && ./bootstrap.sh
 
 **When to run `./bootstrap.sh`:** on a new Mac, after pulling changes from another machine, or any time something feels off. It is safe to re-run. It only fills in what is missing and never upgrades packages. Add `--dry-run` to see what it would change first.
 
+**First run asks a few questions** (arrow keys via `gum`): your git name, work email, personal email, which folders use the personal email plus its SSH key, and whether to install mobile dev tools. Answers stay on the machine, never in the repo: `~/.gitconfig.local`, `~/.gitconfig.personal` and `~/.config/dotfiles/local.env`. Later runs skip the questions. To redo them, delete those files and re-run.
+
+No terminal (an agent or script running it)? It never prompts. Pass answers as env vars instead: `GIT_NAME`, `GIT_EMAIL`, `GIT_EMAIL_PERSONAL`, `GIT_PERSONAL_SSH_KEY`, `GIT_PERSONAL_DIRS`, `DOTFILES_MOBILE=1`.
+
 **What it does:**
-1. Installs Homebrew if missing, then everything in `Brewfile` (`brew bundle --no-upgrade`)
+1. Installs Homebrew if missing, asks the questions above, then installs everything in `Brewfile` (`brew bundle --no-upgrade`)
 2. Links `~/.dotfiles` to this repo, so configs and scripts have one stable path
-3. Symlinks every config (zsh, nvim, wezterm, herdr, tmux, starship, Claude Code) into `~`. A real file already in the way is moved to `<file>.bak`
+3. Symlinks every config (zsh, git, nvim, wezterm, herdr, tmux, starship, Claude Code) into `~`. A real file already in the way is moved to `<file>.bak`
 4. Links `home/AGENTS.md` as the global instructions for Claude (`~/.claude/CLAUDE.md`), Codex (`~/.codex/AGENTS.md`) and OpenCode
 5. Applies macOS settings from `macos.sh` (dark mode, key repeat, dock, Finder)
 6. Installs tpm, nvm + Node LTS, Bun and Claude Code if missing
@@ -107,6 +111,7 @@ Considered (Kun Chen's nix-darwin + home-manager setup). Skipped: with one Mac, 
 ├── home/
 │   ├── .zshrc
 │   ├── .bashrc
+│   ├── .gitconfig        # Shared git settings (identity lives in ~/.gitconfig.local)
 │   ├── AGENTS.md         # Global agent instructions
 │   ├── .claude/          # Claude Code configs
 │   └── .config/

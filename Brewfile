@@ -7,6 +7,7 @@ brew "starship"
 brew "zsh-autosuggestions"
 brew "zsh-syntax-highlighting"
 brew "direnv"
+brew "gum"        # prompts in bootstrap.sh
 
 # Editor + terminal multiplexers
 brew "neovim"
@@ -27,13 +28,15 @@ brew "imagemagick"
 brew "potrace"
 brew "pillow"
 
-# Mobile dev
-brew "openjdk@17"
-brew "cocoapods"
-brew "fastlane"
-brew "watchman"
-brew "xcodegen"
-brew "asc"
+# Mobile dev: only if you said yes in bootstrap (set from DOTFILES_MOBILE)
+if ENV["HOMEBREW_DOTFILES_MOBILE"] == "1"
+  brew "openjdk@17"
+  brew "cocoapods"
+  brew "fastlane"
+  brew "watchman"
+  brew "xcodegen"
+  brew "asc"
+end
 
 # Fonts (skipped if already installed by hand)
 cask "font-hack-nerd-font" unless Dir.glob(File.expand_path("~/Library/Fonts/HackNerdFont-*")).any?
