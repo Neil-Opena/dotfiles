@@ -4,30 +4,52 @@
   },
   "permissions": {
     "deny": [
-      "**/node_modules/**",
-      "**/.expo/**",
+      "**/*.egg-info/**",
+      "**/.cache/**",
       "**/.expo-shared/**",
-      "**/dist/**",
-      "**/build/**",
+      "**/.expo/**",
       "**/.next/**",
-      "**/out/**",
-      "**/coverage/**",
       "**/.nyc_output/**",
-      "**/ios/Pods/**",
-      "**/ios/build/**",
-      "**/ios/DerivedData/**",
-      "**/android/build/**",
+      "**/.parcel-cache/**",
+      "**/.turbo/**",
+      "**/.venv/**",
+      "**/__pycache__/**",
       "**/android/.gradle/**",
       "**/android/app/build/**",
-      "**/.cache/**",
-      "**/.turbo/**",
-      "**/.parcel-cache/**",
-      "**/__pycache__/**",
-      "**/.venv/**",
-      "**/*.egg-info/**",
+      "**/android/build/**",
+      "**/build/**",
+      "**/coverage/**",
+      "**/dist/**",
+      "**/ios/DerivedData/**",
+      "**/ios/Pods/**",
+      "**/ios/build/**",
+      "**/node_modules/**",
+      "**/out/**",
       "**/target/**",
-      "**/vendor/**"
-    ]
+      "**/vendor/**",
+      "Read(**/*.p8)",
+      "Read(**/*.pem)",
+      "Read(**/.env)",
+      "Read(**/.env.*)"
+    ],
+    "defaultMode": "auto"
+  },
+  "model": "opus",
+  "skillOverrides": {
+    "xstate-react": "off",
+    "app-flow-modeler": "off",
+    "react-state-management": "off",
+    "alon-digital-ios-code-reviewer": "off",
+    "context-audit": "off",
+    "no-mistakes": "off",
+    "mobile-prd": "off",
+    "skill-creator": "off",
+    "vercel-react-native-skills": "off",
+    "find-skills": "off",
+    "app-onboarding-questionnaire": "off",
+    "explain-code": "off",
+    "excalidraw-diagram": "off",
+    "app-icon": "off"
   },
   "hooks": {
     "SessionStart": [
@@ -72,10 +94,11 @@
   "enabledPlugins": {
     "caveman@caveman": true,
     "document-skills@anthropic-agent-skills": false,
-    "expo@expo-plugins": true,
+    "expo@expo-plugins": false,
     "figma@claude-plugins-official": false,
     "warp@claude-code-warp": true
   },
+  "tui": "fullscreen",
   "skipDangerousModePermissionPrompt": true,
-  "tui": "fullscreen"
+  "editorMode": "vim"
 }
