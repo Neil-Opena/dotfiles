@@ -212,8 +212,12 @@ fi
 say "Bun"
 [[ -x "$HOME/.bun/bin/bun" ]] || run bash -c "curl -fsSL https://bun.sh/install | bash"
 
-say "Claude Code"
-command -v claude >/dev/null 2>&1 || run npm install -g @anthropic-ai/claude-code
+say "Claude Code (native install, updates itself)"
+[[ -x "$HOME/.local/bin/claude" ]] || run bash -c "curl -fsSL https://claude.ai/install.sh | bash"
+# Remove an old npm copy so it can't shadow the native one
+if command -v npm >/dev/null 2>&1 && npm ls -g --depth=0 @anthropic-ai/claude-code >/dev/null 2>&1; then
+  run npm uninstall -g @anthropic-ai/claude-code
+fi
 
 # --- Drift check: report only, never removes ----------------------------------
 # Only top-level formulae (brew leaves) and casks, not their dependencies.

@@ -30,7 +30,7 @@ No terminal (an agent or script running it)? It never prompts. Pass answers as e
 3. Symlinks every config (zsh, git, nvim, wezterm, herdr, tmux, starship, Claude Code) into `~`. A real file already in the way is moved to `<file>.bak`
 4. Links `home/AGENTS.md` as the global instructions for Claude (`~/.claude/CLAUDE.md`), Codex (`~/.codex/AGENTS.md`) and OpenCode
 5. Applies macOS settings from `macos.sh` (dark mode, key repeat, dock, Finder)
-6. Installs tpm, nvm + Node LTS, Bun and Claude Code if missing
+6. Installs tpm, nvm + Node LTS, Bun and Claude Code (native installer, to `~/.local/bin`, updates itself) if missing
 7. Lists brew packages installed here but missing from `Brewfile` (report only, never removes)
 
 **Keeping it reproducible:** installed something with `brew install`? Add it to `Brewfile`. New config file? Add a `link` line to `bootstrap.sh`. `brew bundle cleanup --file=Brewfile` lists what is installed but not in the Brewfile.

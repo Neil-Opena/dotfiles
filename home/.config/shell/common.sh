@@ -1,6 +1,9 @@
 # Shared by zsh and bash (macOS and Windows Git Bash).
 # Sourced from ~/.zshrc and ~/.bashrc. Keep it POSIX-friendly.
 
+# Native installs (Claude Code lives in ~/.local/bin/claude)
+export PATH="$HOME/.local/bin:$PATH"
+
 # Default editor (git commit, crontab -e, Ctrl+G in Claude Code)
 export EDITOR="nvim"
 export VISUAL="nvim"
