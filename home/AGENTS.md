@@ -11,5 +11,8 @@
   If something clearly looks off, even if it is not directly related to what you are doing, try to get it fixed along the way.
 - Apply that same high standard to engineering excellence: lint, test failures, and test flakiness.
   If you see one, even if it is not caused by what you are working on right now, still get it fixed.
+- Never launch a browser without Cold Turkey installed: Cold Turkey closes, and can crash, any Chrome running without it.
+  That rules out plain headless Chrome, Puppeteer's or Playwright's own browsers, and --disable-extensions.
+  For screenshots or E2E checks, use a Chrome profile that has Cold Turkey installed, as ~/Documents/Personal/capture-kit/lib/chrome.mjs does; ask before using a signed-in profile.
 
 
