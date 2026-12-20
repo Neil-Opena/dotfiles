@@ -63,5 +63,20 @@ if [ -n "$model_name" ]; then
 fi
 
 if [ -n "$context_pct" ]; then
-  printf "  ${MAGENTA}%s${RESET}" "$context_pct"
+  printf "  ${MAGENTA}ctx %s${RESET}" "$context_pct"
 fi
+
+# Plan usage limits (absent on API billing and before the first response)
+print_limit() {
+  local label="$1" pct="$2" color="$GREEN"
+  [ -z "$pct" ] && return
+  if [ "$pct" -ge 80 ]; then
+    color="$RED"
+  elif [ "$pct" -ge 50 ]; then
+    color="$YELLOW"
+  fi
+  printf "  ${color}%s %s%%${RESET}" "$label" "$pct"
+}
+
+print_limit "session" "$(echo "$input" | jq -r '.rate_limits.five_hour.used_percentage // empty | round')"
+print_limit "week" "$(echo "$input" | jq -r '.rate_limits.seven_day.used_percentage // empty | round')"
