@@ -30,7 +30,17 @@
       "Read(**/*.p8)",
       "Read(**/*.pem)",
       "Read(**/.env)",
-      "Read(**/.env.*)"
+      "Read(**/.env.*)",
+      "Bash(git reset --hard)",
+      "Bash(git reset --hard *)",
+      "Bash(git push --force *)",
+      "Bash(git push -f *)",
+      "Bash(git push * --force)",
+      "Bash(git push * -f)",
+      "Bash(git clean -f*)",
+      "Read(~/.ssh/**)",
+      "Read(~/.config/gh/**)",
+      "Read(~/.docker/config.json)"
     ],
     "defaultMode": "auto"
   },
@@ -73,9 +83,21 @@
     "document-skills@anthropic-agent-skills": false,
     "expo@expo-plugins": false,
     "figma@claude-plugins-official": false,
-    "swift-lsp@claude-plugins-official": true
+    "swift-lsp@claude-plugins-official": true,
+    "groundwork@groundwork": true
+  },
+  "extraKnownMarketplaces": {
+    "groundwork": {
+      "source": {
+        "source": "github",
+        "repo": "Neil-Opena/groundwork"
+      }
+    }
   },
   "tui": "fullscreen",
   "skipDangerousModePermissionPrompt": true,
-  "editorMode": "vim"
+  "editorMode": "vim",
+  "sandbox": {
+    "enabled": true
+  }
 }

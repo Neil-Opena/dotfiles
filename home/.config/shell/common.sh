@@ -18,5 +18,8 @@ alias add="git add ."
 alias push="git push"
 alias pull="git pull"
 alias m="git switch main"
-alias cc="claude --dangerously-skip-permissions"
+# Plain claude: ~/.claude/settings.json sets "defaultMode": "auto" (an automated
+# check reviews each action) and turns the sandbox on. --dangerously-skip-permissions
+# would override both the auto-mode check and the prompts, so it is left off.
+alias cc="claude"
 alias co="codex --full-auto"
