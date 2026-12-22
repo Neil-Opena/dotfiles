@@ -43,6 +43,5 @@ cask "font-hack-nerd-font" unless Dir.glob(File.expand_path("~/Library/Fonts/Hac
 
 # Apps
 cask "wezterm"
-cask "hammerspoon"
 cask "opensuperwhisper"
 cask "basictex"
