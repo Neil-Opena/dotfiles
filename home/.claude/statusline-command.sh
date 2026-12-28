@@ -10,6 +10,7 @@ GREEN='\033[32m'
 RED='\033[31m'
 BLUE='\033[34m'
 MAGENTA='\033[35m'
+DIM='\033[2m'
 RESET='\033[0m'
 
 # Extract directory name
@@ -80,3 +81,38 @@ print_limit() {
 
 print_limit "session" "$(echo "$input" | jq -r '.rate_limits.five_hour.used_percentage // empty | round')"
 print_limit "week" "$(echo "$input" | jq -r '.rate_limits.seven_day.used_percentage // empty | round')"
+
+# Second line: when each usage window resets
+reset_epoch() {
+  echo "$input" | jq -r --arg w "$1" '.rate_limits[$w].resets_at // empty
+    | if type == "number" then floor
+      elif type == "string" then (sub("\\.[0-9]+"; "") | sub("\\+00:00$"; "Z") | fromdateiso8601)
+      else empty end' 2>/dev/null
+}
+
+format_reset() {
+  local label="$1" epoch="$2" clock_fmt="$3" now left d h m rel clock
+  [ -z "$epoch" ] && return
+  now=$(date +%s)
+  left=$((epoch - now))
+  [ "$left" -lt 0 ] && left=0
+  d=$((left / 86400)); h=$((left % 86400 / 3600)); m=$((left % 3600 / 60))
+  if [ "$d" -gt 0 ]; then
+    rel="${d}d ${h}h"
+  elif [ "$h" -gt 0 ]; then
+    rel="${h}h ${m}m"
+  else
+    rel="${m}m"
+  fi
+  clock=$(date -r "$epoch" +"$clock_fmt" | sed 's/^ *//; s/  */ /g; s/AM$/am/; s/PM$/pm/')
+  printf "%s %s (%s)" "$label" "$rel" "$clock"
+}
+
+session_reset=$(format_reset "session" "$(reset_epoch five_hour)" "%l:%M%p")
+week_reset=$(format_reset "week" "$(reset_epoch seven_day)" "%a %l:%M%p")
+
+if [ -n "$session_reset" ] || [ -n "$week_reset" ]; then
+  printf "\n${DIM}%s" "$session_reset"
+  [ -n "$session_reset" ] && [ -n "$week_reset" ] && printf " | "
+  printf "%s${RESET}" "$week_reset"
+fi
