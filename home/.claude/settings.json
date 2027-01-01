@@ -77,7 +77,8 @@
   },
   "statusLine": {
     "type": "command",
-    "command": "/bin/bash ~/.claude/statusline-command.sh"
+    "command": "/bin/bash ~/.claude/statusline-command.sh",
+    "refreshInterval": 60
   },
   "enabledPlugins": {
     "document-skills@anthropic-agent-skills": false,

@@ -67,6 +67,44 @@ if [ -n "$context_pct" ]; then
   printf "  ${MAGENTA}ctx %s${RESET}" "$context_pct"
 fi
 
+# Prompt cache. Every turn resends the whole conversation, and only the part
+# read from cache is cheap. A miss means the model reread it at full price.
+fmt_tokens() {
+  awk -v n="$1" 'BEGIN {
+    if (n >= 1000000) s = sprintf("%.1fM", n / 1000000)
+    else if (n >= 1000) s = sprintf("%.1fk", n / 1000)
+    else s = sprintf("%d", n)
+    sub(/\.0/, "", s); print s
+  }'
+}
+
+# Share of the last request read from cache (current_usage is null or zero
+# right after /compact)
+cache_hit=$(echo "$usage" | jq -r 'if . == null then empty else
+  (.input_tokens + .cache_creation_input_tokens + .cache_read_input_tokens) as $t
+  | if $t > 0 then (.cache_read_input_tokens * 100 / $t | floor) else empty end end')
+if [ -n "$cache_hit" ]; then
+  hit_color="$RED"
+  if [ "$cache_hit" -ge 90 ]; then
+    hit_color="$GREEN"
+  elif [ "$cache_hit" -ge 70 ]; then
+    hit_color="$YELLOW"
+  fi
+  printf "  ${hit_color}cache %s%%${RESET}" "$cache_hit"
+fi
+
+# Misses this session, the tokens they reread, and why the last one happened
+cache_misses=$(echo "$input" | jq -r '.prompt_cache.misses // 0')
+if [ "$cache_misses" -gt 0 ]; then
+  miss_label="miss"
+  [ "$cache_misses" -gt 1 ] && miss_label="misses"
+  miss_tokens=$(fmt_tokens "$(echo "$input" | jq -r '.prompt_cache.miss_recache_tokens // 0')")
+  miss_cause=$(echo "$input" | jq -r '.prompt_cache.last_miss_cause // empty' | tr '_' ' ')
+  printf "  ${RED}%s %s %s" "$cache_misses" "$miss_label" "$miss_tokens"
+  [ -n "$miss_cause" ] && printf " (%s)" "$miss_cause"
+  printf "${RESET}"
+fi
+
 # Plan usage limits (absent on API billing and before the first response)
 print_limit() {
   local label="$1" pct="$2" color="$GREEN"
@@ -111,8 +149,34 @@ format_reset() {
 session_reset=$(format_reset "session" "$(reset_epoch five_hour)" "%l:%M%p")
 week_reset=$(format_reset "week" "$(reset_epoch seven_day)" "%a %l:%M%p")
 
-if [ -n "$session_reset" ] || [ -n "$week_reset" ]; then
-  printf "\n${DIM}%s" "$session_reset"
-  [ -n "$session_reset" ] && [ -n "$week_reset" ] && printf " | "
-  printf "%s${RESET}" "$week_reset"
+# When the cache expires if you stop working. Each turn restarts the clock;
+# once it runs out, the next turn rereads everything at full price.
+cache_status=""
+cache_color="$DIM"
+if [ "$(echo "$input" | jq -r '.prompt_cache.caching_observed // false')" = "true" ]; then
+  cache_expires=$(echo "$input" | jq -r '.prompt_cache.expires_at // empty | floor')
+  cache_left=$(( ${cache_expires:-0} - $(date +%s) ))
+  if [ "$(echo "$input" | jq -r '.prompt_cache.warm')" = "true" ] && [ "$cache_left" -gt 0 ]; then
+    cache_status=$(format_reset "cache" "$cache_expires" "%l:%M%p")
+    [ "$cache_left" -lt 600 ] && cache_color="$YELLOW"
+  else
+    cold_tokens=$(echo "$input" | jq -r '.prompt_cache.recache_tokens_if_cold // empty')
+    cache_status="cache cold"
+    [ -n "$cold_tokens" ] && cache_status="cache cold, next turn rereads $(fmt_tokens "$cold_tokens")"
+    cache_color="$RED"
+  fi
+fi
+
+line2=()
+[ -n "$cache_status" ] && line2+=("${cache_color}${cache_status}${RESET}")
+[ -n "$session_reset" ] && line2+=("${DIM}${session_reset}${RESET}")
+[ -n "$week_reset" ] && line2+=("${DIM}${week_reset}${RESET}")
+
+if [ "${#line2[@]}" -gt 0 ]; then
+  printf "\n"
+  sep=""
+  for part in "${line2[@]}"; do
+    printf "%b%b" "$sep" "$part"
+    sep="${DIM} | ${RESET}"
+  done
 fi
